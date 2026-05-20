@@ -97,13 +97,9 @@ func modelExists(model string) bool {
 func New(ctx context.Context, config *common.Configuration, logger logr.Logger) (Tokenizer, error) {
 	var err error
 	var tokenizer Tokenizer
-
-	if modelExists(config.Model) {
-		tokenizer, err = NewHFTokenizer(ctx, logger, config.UDSSocketPath, config.Model)
-	} else {
-		logger.Info("Model is not a real HF model, using simulated tokenizer", "model", config.Model)
-		tokenizer = NewSimpleTokenizer()
+	tokenizer, err = NewHFTokenizer(ctx, logger, config.UDSSocketPath, config.Model)
+	if err != nil {
+		return nil, err
 	}
-
 	return tokenizer, err
 }

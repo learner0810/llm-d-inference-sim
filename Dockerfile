@@ -1,6 +1,6 @@
 # Build Stage: using Go 1.25.0 image
 ## Pure Go build, no CGO required
-FROM quay.io/projectquay/golang:1.25 AS builder
+FROM --platform=$BUILDPLATFORM quay.io/projectquay/golang:1.25 AS builder
 ARG TARGETOS
 ARG TARGETARCH
 
@@ -12,6 +12,7 @@ COPY go.sum go.sum
 
 # cache deps before building and copying source so that we don't need to re-download as much
 # and so that source changes don't invalidate our downloaded layer
+RUN go env -w GOPROXY="http://10.6.100.13:8081/repository/go-proxy/,direct"
 RUN go mod download
 
 # Copy the go source

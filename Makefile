@@ -83,9 +83,9 @@ ds-tool-build: check-go ## Build the dataset tool binary
 image-build: check-container-tool ## Build Docker image ## Build Docker image using $(CONTAINER_TOOL)
 	@printf "\033[33;1m==== Building Docker image $(IMG) ====\033[0m\n"
 	$(CONTAINER_TOOL) build \
-		--platform $(TARGETOS)/$(TARGETARCH) \
-		--build-arg TARGETOS=$(TARGETOS) \
-		--build-arg TARGETARCH=$(TARGETARCH) \
+		--platform linux/amd64 \
+		--build-arg TARGETOS=linux \
+		--build-arg TARGETARCH=amd64 \
 		-t $(IMG) .
 
 .PHONY: image-push

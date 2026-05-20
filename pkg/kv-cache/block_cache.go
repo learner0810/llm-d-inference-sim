@@ -72,7 +72,11 @@ func newBlockCache(ctx context.Context, config *common.Configuration, logger log
 		}
 	}
 
-	eventSender := NewKVEventSender(publisher, CreateKVEventsTopic(config.IP, config.Model),
+	model := config.Model
+	if config.ServedModelNames != nil && len(config.ServedModelNames) > 0 {
+		model = config.ServedModelNames[0]
+	}
+	eventSender := NewKVEventSender(publisher, CreateKVEventsTopic(config.IP, config.Port, model),
 		eChan, config.EventBatchSize, delay, logger)
 
 	return &blockCache{
@@ -346,7 +350,7 @@ func (bc *blockCache) countCachedBlockPrefix(blockHashes []uint64) int {
 	return count
 }
 
-// ZMQ topic format is: kv@<pod-ip>@<model-name>
-func CreateKVEventsTopic(ip string, model string) string {
-	return topicNamePrefix + topicNameSeparator + ip + topicNameSeparator + model
+// ZMQ topic format is: kv@<pod-ip>:port@<model-name>
+func CreateKVEventsTopic(ip string, port int, model string) string {
+	return topicNamePrefix + topicNameSeparator + fmt.Sprintf("%s:%d", ip, port) + topicNameSeparator + model
 }

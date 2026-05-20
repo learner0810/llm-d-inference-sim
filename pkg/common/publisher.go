@@ -51,16 +51,16 @@ func NewPublisher(ctx context.Context, endpoint string) (*Publisher, error) {
 	)
 
 	// 2. Push Dial into a background goroutine
-	go func() {
-		// wait until the listener is ready
-		err := socket.Dial(endpoint)
-		if err != nil {
-			// This only triggers if the address format is invalid or ctx is canceled
-			log.FromContext(ctx).Error(err, "ZMQ dialer exited", "endpoint", endpoint)
-		} else {
-			log.FromContext(ctx).Info("ZMQ dialer connected", "endpoint", endpoint)
-		}
-	}()
+	//go func() {
+	// wait until the listener is ready
+	err := socket.Listen(endpoint)
+	if err != nil {
+		// This only triggers if the address format is invalid or ctx is canceled
+		log.FromContext(ctx).Error(err, "ZMQ dialer exited", "endpoint", endpoint)
+	} else {
+		log.FromContext(ctx).Info("ZMQ dialer connected", "endpoint", endpoint)
+	}
+	//}()
 
 	return &Publisher{
 		socket:   socket,
